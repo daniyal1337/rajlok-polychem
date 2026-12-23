@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+ <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -155,15 +155,7 @@
 
           <div class="partner">
             <p class="partner__label">Our Principal Partner</p>
-            <div class="partner__logo" aria-label="Supreme Petrochem Ltd. Global Supplier of Styrenics">
-              <span class="partner__mark">SPL</span>
-              <span class="partner__name">
-                <strong>Supreme Petrochem Ltd</strong>
-                <small>Global Supplier of Styrenics</small>
-              </span>
-            </div>
-            <p class="partner__title">Supreme Petrochem Ltd.</p>
-            <p class="partner__sub">Global Supplier of Styrenics</p>
+            <img class="partner__img" src="spl_logo.jpg" alt="Supreme Petrochem Ltd. – Global Supplier of Styrenics" />
           </div>
         </div>
       </div>
@@ -386,7 +378,11 @@
           </ul>
         </div>
 
-        <form class="form" onsubmit="event.preventDefault();">
+        <form class="form" id="contactForm" action="https://api.web3forms.com/submit" method="POST">
+          <input type="hidden" name="access_key" value="696d2980-f98f-4c93-b0c6-8c59f7696b3a" />
+          <input type="hidden" name="subject" value="New Inquiry from Rajlok Polychem Website" />
+          <input type="hidden" name="from_name" value="Rajlok Polychem Website" />
+          <input type="checkbox" name="botcheck" class="form__honeypot" tabindex="-1" autocomplete="off" />
           <div class="form__head">
             <div>
               <p class="eyebrow eyebrow--sm">Start A Conversation</p>
@@ -396,15 +392,15 @@
           </div>
 
           <div class="form__row">
-            <label>Full Name<input type="text" placeholder="e.g. Jordan Smith" /></label>
-            <label>Company<input type="text" placeholder="Your company" /></label>
+            <label>Full Name<input type="text" name="name" placeholder="e.g. Jordan Smith" required /></label>
+            <label>Company<input type="text" name="company" placeholder="Your company" /></label>
           </div>
           <div class="form__row">
-            <label>Email Address<input type="email" placeholder="you@company.com" /></label>
-            <label>Phone Number<input type="tel" placeholder="+1 000 000 0000" /></label>
+            <label>Email Address<input type="email" name="email" placeholder="you@company.com" required /></label>
+            <label>Phone Number<input type="tel" name="phone" placeholder="+1 000 000 0000" /></label>
           </div>
           <label>What Can We Help With?
-            <select>
+            <select name="inquiry_type">
               <option value="" selected disabled>Select An Option</option>
               <option>Material Recommendation</option>
               <option>Request a Quote</option>
@@ -413,8 +409,9 @@
               <option>Other</option>
             </select>
           </label>
-          <label>Your Message<textarea rows="3" placeholder="Tell us a little about your application or requirements..."></textarea></label>
-          <button type="submit" class="btn btn--primary">Send Inquiry <span class="arrow">&rarr;</span></button>
+          <label>Your Message<textarea name="message" rows="3" placeholder="Tell us a little about your application or requirements..." required></textarea></label>
+          <button type="submit" class="btn btn--primary" id="formSubmit">Send Inquiry <span class="arrow">&rarr;</span></button>
+          <p class="form__status" id="formStatus" role="status" aria-live="polite"></p>
         </form>
       </div>
     </section>
@@ -474,6 +471,43 @@
         document.querySelectorAll('.tabs__panel').forEach(p => p.classList.toggle('is-active', p.dataset.panel === btn.dataset.tab));
       });
     });
+
+    // Contact form – Web3Forms
+    const form = document.getElementById('contactForm');
+    const statusEl = document.getElementById('formStatus');
+    const submitBtn = document.getElementById('formSubmit');
+    const submitHTML = submitBtn.innerHTML;
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      statusEl.className = 'form__status';
+      statusEl.textContent = '';
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Sending...';
+
+      try {
+        const res = await fetch('https://api.web3forms.com/submit', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify(Object.fromEntries(new FormData(form)))
+        });
+        const data = await res.json();
+        if (res.ok && data.success) {
+          statusEl.classList.add('is-success');
+          statusEl.textContent = 'Thank you! Your inquiry has been sent. We will get back to you soon.';
+          form.reset();
+        } else {
+          throw new Error(data.message || 'Something went wrong.');
+        }
+      } catch (err) {
+        statusEl.classList.add('is-error');
+        statusEl.textContent = 'Sorry, your message could not be sent. Please try again or contact us directly.';
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = submitHTML;
+      }
+    });
   </script>
 </body>
 </html>
+
