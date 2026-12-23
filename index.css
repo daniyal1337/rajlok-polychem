@@ -1,4 +1,4 @@
-/* =========================================================
+ /* =========================================================
    Rajlok Polychem – Single Page Website
    ========================================================= */
 
@@ -22,7 +22,7 @@
   --font: "Schibsted Grotesk", "Segoe UI", system-ui, -apple-system, sans-serif;
   --radius: 4px;
   --shadow: 0 10px 30px rgba(10, 58, 38, 0.08);
-  --container: 1180px;
+  --container: 1280px;
 }
 
 *,
@@ -30,6 +30,10 @@
 *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
 html { scroll-behavior: smooth; scroll-padding-top: 76px; }
+
+/* Scale the whole site up a little on larger screens so it doesn't look zoomed out */
+@media (min-width: 1280px) { html { zoom: 1.1; } }
+@media (min-width: 1600px) { html { zoom: 1.2; } }
 
 body {
   font-family: var(--font);
@@ -310,6 +314,7 @@ svg {
   text-transform: uppercase; color: var(--muted);
   margin-bottom: 18px;
 }
+.partner__img { display: block; max-width: 260px; width: 100%; height: auto; margin: 0 auto; }
 .partner__logo {
   display: inline-flex; align-items: center; gap: 10px;
   margin-bottom: 14px;
@@ -492,6 +497,13 @@ svg {
 .contact__list small { display: block; font-size: 10.5px; color: var(--muted); }
 .contact__list p { font-size: 13px; font-weight: 500; max-width: 340px; }
 .contact__list a:hover { color: var(--green-700); }
+
+.form__honeypot { display: none !important; }
+.form__status { font-size: 13px; font-weight: 600; margin-top: 12px; }
+.form__status:empty { display: none; }
+.form__status.is-success { color: var(--green-700); }
+.form__status.is-error { color: #c0392b; }
+.form button[disabled] { opacity: .7; cursor: wait; }
 
 .form {
   background: var(--white);
